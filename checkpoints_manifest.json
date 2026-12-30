@@ -1,0 +1,272 @@
+{
+  "record": null,
+  "files": [
+    {
+      "file": "entrocodec_main_A.pt",
+      "path": "temporal_phaseA_fixed/best.pt",
+      "set": "main",
+      "size": 87311627,
+      "sha256": "2b2549629f5d44997626bf18273ce373ccc0cddc630b4e1491b3ef1dfe8cfbec"
+    },
+    {
+      "file": "entrocodec_main_B.pt",
+      "path": "temporal_phaseB_fixed/best.pt",
+      "set": "main",
+      "size": 87311691,
+      "sha256": "3916841a78dc9fa9f33c512d159650de5e13d690123c1f1caf86f0e74c0bf887"
+    },
+    {
+      "file": "entrocodec_main_C.pt",
+      "path": "temporal_phaseC_fixed/best.pt",
+      "set": "main",
+      "size": 87311691,
+      "sha256": "159ad4af34889e718dbe29996d54895ce9fc98cae932a8b7e36b74d9fc0b833f"
+    },
+    {
+      "file": "entrocodec_main_D.pt",
+      "path": "temporal_phaseD_fixed/best.pt",
+      "set": "main",
+      "size": 87311691,
+      "sha256": "2580595da49a0c15c269cd25b5fe71773225f691fb007bbc942798ce3ac75f1b"
+    },
+    {
+      "file": "entrocodec_main_D-VAE.pt",
+      "path": "temporal_phaseD_vae_fixed/best.pt",
+      "set": "main",
+      "size": 87316481,
+      "sha256": "531dc51ab58b1861c7b8e64867fd2033403e4298f499295eb2a7635775a4f0bd"
+    },
+    {
+      "file": "entrocodec_main_D-Entropy.pt",
+      "path": "temporal_phaseEntropy_fixed/best.pt",
+      "set": "main",
+      "size": 87311755,
+      "sha256": "aec33dcf2f842465d306c4b3f580c48c407f45c52c29cf5fb177027ce2c6540b"
+    },
+    {
+      "file": "entrocodec_main_E.pt",
+      "path": "temporal_phaseE_fixed/best.pt",
+      "set": "main",
+      "size": 87311691,
+      "sha256": "d89e593d2fcee08810195f62432a628c5732ac6ca1acd1f5bebc913d7bca0f6c"
+    },
+    {
+      "file": "entrocodec_main_F.pt",
+      "path": "temporal_phaseF_fixed/best.pt",
+      "set": "main",
+      "size": 87311691,
+      "sha256": "4f3cbbe0412d8fcdf1301781ceb00b0a2d46c24027c85c20698dc24213665fa0"
+    },
+    {
+      "file": "entrocodec_main_G.pt",
+      "path": "temporal_phaseG_fixed/best.pt",
+      "set": "main",
+      "size": 87311691,
+      "sha256": "612a8b072cf33c6bb4ae64bee60e019d7fa6111247962c4e38372a41521b1d54",
+      "default": true
+    },
+    {
+      "file": "entrocodec_nc_NC.pt",
+      "path": "temporal_phaseNC_fixed/best.pt",
+      "set": "main",
+      "size": 87311755,
+      "sha256": "3dd91111f63489be0f70a8c7f439630558c7ae163f6f08db53b115998ae3d495"
+    },
+    {
+      "file": "entrocodec_nc_G-NC.pt",
+      "path": "temporal_phaseG_nc/best.pt",
+      "set": "main",
+      "size": 87311755,
+      "sha256": "8202f6f93a7f6ed3f49c4eee5d384830696fb90c65042f233b95c2971335a58f"
+    },
+    {
+      "file": "entrocodec_dim_A-16.pt",
+      "path": "temporal_phaseA_16/best.pt",
+      "set": "dimension",
+      "size": 87139403,
+      "sha256": "730718b2e0af6bf083f4b865d4b048f38de7f3d6c423fc86d25e1678054fba6b"
+    },
+    {
+      "file": "entrocodec_dim_B-16.pt",
+      "path": "temporal_phaseB_16/best.pt",
+      "set": "dimension",
+      "size": 87139467,
+      "sha256": "e5e5f6d71903ca56c7dd4dbb891931969d8cbda1aef4796616d7927866b3e653"
+    },
+    {
+      "file": "entrocodec_dim_C-16.pt",
+      "path": "temporal_phaseC_16/best.pt",
+      "set": "dimension",
+      "size": 87139467,
+      "sha256": "cea4dde95b121afaf785840346f949d7f65310d16925aa1d6a68f0e9898bf883"
+    },
+    {
+      "file": "entrocodec_dim_D-16.pt",
+      "path": "temporal_phaseD_16/best.pt",
+      "set": "dimension",
+      "size": 87139467,
+      "sha256": "a75ca51508abd2102ac9190b7bbf60089b094aa3f88ac56718804b8475e788a8"
+    },
+    {
+      "file": "entrocodec_dim_D-VAE-16.pt",
+      "path": "temporal_phaseD_vae_16/best.pt",
+      "set": "dimension",
+      "size": 87141121,
+      "sha256": "3102bb734c87f71a41889417c6ded397a86f641d96975f1ff7d9c28e11e56544"
+    },
+    {
+      "file": "entrocodec_dim_E-16.pt",
+      "path": "temporal_phaseE_16/best.pt",
+      "set": "dimension",
+      "size": 87139467,
+      "sha256": "b9785e360633950fc6243fb12b4d8d1b5d39ce45bc472cbd6902c5bfacbccb37"
+    },
+    {
+      "file": "entrocodec_dim_F-16.pt",
+      "path": "temporal_phaseF_16/best.pt",
+      "set": "dimension",
+      "size": 87139467,
+      "sha256": "113e2f6d50ca9ffb3f5defddaa6be3734d0dfa6161676e2185b5e37cd27274d2"
+    },
+    {
+      "file": "entrocodec_dim_G-16.pt",
+      "path": "temporal_phaseG_16/best.pt",
+      "set": "dimension",
+      "size": 87139467,
+      "sha256": "ef048077a1ecbea9bc701d07c96f538a0f371c3886eaf3301fc8e73bb136c1ba"
+    },
+    {
+      "file": "entrocodec_dim_A-32.pt",
+      "path": "temporal_phaseA/best.pt",
+      "set": "dimension",
+      "size": 87311627,
+      "sha256": "863ec61e707667d6138bdf2822eb0f2648c88c07da33ba61fcb693dd4c19ba08"
+    },
+    {
+      "file": "entrocodec_dim_B-32.pt",
+      "path": "temporal_phaseB/best.pt",
+      "set": "dimension",
+      "size": 87311691,
+      "sha256": "2be4988fb85e116a17464d7398e106e11d0e8b79ec8ae37be9bad65f9b9ac12b"
+    },
+    {
+      "file": "entrocodec_dim_C-32.pt",
+      "path": "temporal_phaseC/best.pt",
+      "set": "dimension",
+      "size": 87311691,
+      "sha256": "a054e9b7ccbbc593c88bb9503339ce14bf6f5ab043d83d7a8939ccb6f96f89f4"
+    },
+    {
+      "file": "entrocodec_dim_D-32.pt",
+      "path": "temporal_phaseD/best.pt",
+      "set": "dimension",
+      "size": 87311691,
+      "sha256": "a2fab2f096a1b4930f3265f6c62a9c8c3326e989d6ce30027d6a1423a4f74509"
+    },
+    {
+      "file": "entrocodec_dim_D-VAE-32.pt",
+      "path": "temporal_phaseD_vae/best.pt",
+      "set": "dimension",
+      "size": 87316481,
+      "sha256": "0763c2b9c487dfb7c4bc5afd8c0bb80f071f27277acb067140ccf4af917fc05c"
+    },
+    {
+      "file": "entrocodec_dim_E-32.pt",
+      "path": "temporal_phaseE/best.pt",
+      "set": "dimension",
+      "size": 87311627,
+      "sha256": "3d9fa7d0587b3fcac70ac74fd6502b3ce648cf5b9dbcd19d5f5da9f70e0f4fd8"
+    },
+    {
+      "file": "entrocodec_dim_F-32.pt",
+      "path": "temporal_phaseF/best.pt",
+      "set": "dimension",
+      "size": 87311627,
+      "sha256": "b7430f27c68b6d6d9810ab2935824a89be7be3e1dd28bc3b87fd8a5b1b5620b2"
+    },
+    {
+      "file": "entrocodec_dim_G-32.pt",
+      "path": "temporal_phaseG/best.pt",
+      "set": "dimension",
+      "size": 87311627,
+      "sha256": "7f471ef4cc71a905e0cb0c0c65bb78fb475e7361cab1a1b30e914efc8088dbec"
+    },
+    {
+      "file": "entrocodec_dim_A-64.pt",
+      "path": "temporal_phaseA_64/best.pt",
+      "set": "dimension",
+      "size": 87901835,
+      "sha256": "e9fc4bcbf3bb2e9fac7735e06d37fee44ac0605e9b33ff3fe0c912a81b87edc3"
+    },
+    {
+      "file": "entrocodec_dim_B-64.pt",
+      "path": "temporal_phaseB_64/best.pt",
+      "set": "dimension",
+      "size": 87901899,
+      "sha256": "60e621a15f81a14fb37ed3b1e09bb89647b3303baf198b6547812cf09ad5ed12"
+    },
+    {
+      "file": "entrocodec_dim_C-64.pt",
+      "path": "temporal_phaseC_64/best.pt",
+      "set": "dimension",
+      "size": 87901899,
+      "sha256": "2050f6647b04f2ecfb43ea9c7845743db40241a2c6d9e7802bfe2a678fcb975b"
+    },
+    {
+      "file": "entrocodec_dim_D-64.pt",
+      "path": "temporal_phaseD_64/best.pt",
+      "set": "dimension",
+      "size": 87901899,
+      "sha256": "5db117804ac30ec1b5df546071735de4a6eaba8712a77f4265fd812dc21434e7"
+    },
+    {
+      "file": "entrocodec_dim_D-VAE-64.pt",
+      "path": "temporal_phaseD_vae_64/best.pt",
+      "set": "dimension",
+      "size": 87919105,
+      "sha256": "36d35e51bd23dbb0b0a25a0351af934e0f254ee5cc3491014f11d47cbbf49695"
+    },
+    {
+      "file": "entrocodec_dim_E-64.pt",
+      "path": "temporal_phaseE_64/best.pt",
+      "set": "dimension",
+      "size": 87901899,
+      "sha256": "1715b13ca6fc4cd94b0cc7ccc58603d90b0c671e1251749349fcaa857f6e444e"
+    },
+    {
+      "file": "entrocodec_dim_F-64.pt",
+      "path": "temporal_phaseF_64/best.pt",
+      "set": "dimension",
+      "size": 87901899,
+      "sha256": "2f504adeee7f4f8d5b0f3de32a63546ed4c7b6a9ba2798891ff275bee9b2f2f0"
+    },
+    {
+      "file": "entrocodec_dim_G-64.pt",
+      "path": "temporal_phaseG_64/best.pt",
+      "set": "dimension",
+      "size": 87901899,
+      "sha256": "58939f04d4a69b1b51d08d1315ab00a03975869b84bda397410662a7e2f595a1"
+    },
+    {
+      "file": "entrocodec_extra_base.pt",
+      "path": "phase1_base/best.pt",
+      "set": "extra",
+      "size": 87045235,
+      "sha256": "034d63b1314eff9f926d7099e9f63b9eeb99ded47a9f8fb43c08ae34a8df1d4e"
+    },
+    {
+      "file": "entrocodec_extra_D-Entropy-original-window.pt",
+      "path": "temporal_phaseEntropy/best.pt",
+      "set": "extra",
+      "size": 87311691,
+      "sha256": "a7c93dee12cc35c569849d37fafd1389f8daf4c57d4a246dd27c1636d63e03ff"
+    },
+    {
+      "file": "entrocodec_extra_NC-original-window.pt",
+      "path": "temporal_phaseNC/best.pt",
+      "set": "extra",
+      "size": 87311755,
+      "sha256": "2919179fb10da55c45f1cb627a6dca57f26237da46905698b4180beb448b4f35"
+    }
+  ]
+}

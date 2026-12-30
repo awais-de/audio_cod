@@ -19,6 +19,7 @@ Developed at TU Ilmenau, Faculty of Electrical Engineering and Information Techn
 - [Future work](#future-work)
 - [Architecture](#architecture)
 - [Quick start](#quick-start)
+- [Pre-trained checkpoints](#pre-trained-checkpoints)
 - [Separate encoder and decoder](#separate-encoder-and-decoder)
 - [Training curriculum](#training-curriculum)
 - [Dataset](#dataset)
@@ -123,9 +124,30 @@ Measured with `scripts/eval_baselines.py`. AAC uses FFmpeg's native AAC-LC encod
 
 **On the gap to EnCodec:** at the closest matched bitrate, EnCodec at 6.0 kbps scores 2.823 against Phase G's 1.243, a gap of 1.58 PESQ-WB. EnCodec uses residual vector quantization and adversarial training, neither replicated here. Section 3 shows causality is only a minor contributor to that gap, worth ΔPESQ ≈ 0.02–0.07 from removing the real-time constraint, more than an order of magnitude smaller. The contribution is the controlled evidence for *why* scalar-quantization codecs hit their quality ceiling, not closing the gap to systems with structurally different architectures.
 
-To reproduce: `python scripts/eval_confidence_intervals.py` for the EntroCodec rows, `python scripts/eval_baselines.py` for the reference rows.
+### Reproducing the results
 
-> **Note on PESQ:** the `pesq` package compiles a C extension at install time. See [Dependencies](#dependencies) for platform-specific build tool requirements. Without it, PESQ shows `n/a` and STOI is reported instead.
+The first three commands below verify that the checkpoints, LibriSpeech `test-clean` and the metric packages are present, and evaluate nothing if something is missing. They then report bitrate, PESQ-WB and STOI with 95% confidence intervals, plus paired significance tests, and save `report.txt` and `metrics.csv` under `comparisons/`.
+
+| Command | Evaluates |
+|---|---|
+| `python scripts/evaluate.py` | Main results: phases C, D, D-VAE, D-Entropy, E, F, G |
+| `python scripts/eval_nc_ablation.py` | Causal vs non-causal: G, NC, G-NC |
+| `python scripts/eval_dimension_ablation.py` | Latent width: 16, 32 and 64 dimensions |
+| `python scripts/eval_baselines.py` | Reference codecs: AAC and EnCodec |
+
+They accept the same options:
+
+```
+python scripts/evaluate.py --checkpoints D,D-VAE    # only these models
+python scripts/evaluate.py --list                   # available names
+python scripts/evaluate.py --check                  # verify the setup without evaluating
+python scripts/evaluate.py --quick                  # 5 speakers instead of 40, as a smoke test
+python scripts/evaluate.py --checkpoint-dir /path/to/checkpoints --librispeech /path/to/test-clean
+```
+
+The dimension ablation uses the original attention window at every width, so its 32-dim numbers differ from the main results.
+
+> **Note on PESQ:** the `pesq` package compiles a C extension at install time. See [Dependencies](#dependencies) for platform-specific build tool requirements. Without it, inference shows PESQ as `n/a`, and the evaluation commands need `--no-pesq`.
 
 ---
 
@@ -228,17 +250,10 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 
 pip install -r requirements.txt
 
-# Downloads checkpoints (~480 MB) and LibriSpeech test-clean (~346 MB) if not present,
+# Downloads the Phase G checkpoint (~87 MB) and LibriSpeech test-clean (~346 MB) if not present,
 # then verifies the full setup end-to-end
 python bootstrap.py
 ```
-
-> **Checkpoint bundle note:** the downloadable bundle currently carries the original
-> checkpoints (pre-#27 attention-window fix), not the `_fixed` platform family this
-> README reports numbers for. `find_checkpoint()` falls back to those automatically, so
-> nothing breaks — but a fresh clone won't reproduce the headline numbers above until the
-> bundle is updated. If you trained locally, `checkpoints_active/temporal_phaseG_fixed/best.pt`
-> is what these results describe.
 
 Once bootstrap completes with no failures, run inference:
 
@@ -260,6 +275,21 @@ metrics.json         bitrate, PESQ-WB, STOI, SNR, run metadata
 ```
 
 Pass `--save 0` to discard `compressed.nacodec` after the run.
+
+---
+
+## Pre-trained checkpoints
+
+The trained weights are archived on Zenodo (DOI to be added on publication). `bootstrap.py` fetches only the default model, Phase G. To get the others:
+
+| Command | Downloads | Needed for |
+|---|---|---|
+| `python scripts/download_checkpoints.py` | Phase G, 87 MB | Inference |
+| `python scripts/download_checkpoints.py --set main` | 11 files, 0.96 GB | `evaluate.py`, `eval_nc_ablation.py` |
+| `python scripts/download_checkpoints.py --set dimension` | 24 files, 2.1 GB | `eval_dimension_ablation.py` |
+| `python scripts/download_checkpoints.py --set all` | 38 files, 3.3 GB | Everything, including superseded models |
+
+Every file is verified by SHA-256 and stored as `checkpoints_active/<name>/best.pt`. Files already present are skipped, and `--list` shows what you have.
 
 ---
 
@@ -382,6 +412,7 @@ python scripts/infer_offline.py --input /path/to/speech.wav
 audio_cod/
 ├── bootstrap.py                    Entry point — run once after cloning
 ├── requirements.txt
+├── checkpoints_manifest.json      Published checkpoints: file, location, size, SHA-256
 ├── architecture.png
 ├── plots/                          Figures referenced throughout this README
 ├── config/
@@ -391,6 +422,7 @@ audio_cod/
 │   ├── model.py                    Core architecture (encoder, bottleneck, decoder)
 │   ├── model_noncausal.py          Bidirectional variant used for the NC ablation
 │   ├── losses.py                   Shared loss functions (STFT, spectral, noise utils)
+│   ├── evaluation.py               Shared engine behind the evaluation commands
 │   ├── codec_utils.py              Shared inference utilities (load_model, encode_decode)
 │   └── paths.py                    Dataset/checkpoint path resolution
 ├── scripts/
@@ -398,16 +430,14 @@ audio_cod/
 │   ├── encode.py                   Standalone encoder  (audio → .nacodec)
 │   ├── decode.py                   Standalone decoder  (.nacodec → audio)
 │   ├── inspect_nacodec.py          Inspect a .nacodec file (header, per-chunk stats, bitrate)
-│   ├── download_checkpoints.py     Download pre-trained weights from Google Drive
+│   ├── download_checkpoints.py     Download and verify pre-trained weights
+│   ├── evaluate.py                 Main results: bitrate, PESQ-WB, STOI
+│   ├── eval_nc_ablation.py         Causal vs non-causal ablation
+│   ├── eval_dimension_ablation.py  Latent width ablation (16 / 32 / 64)
 │   ├── 01_phaseA_train.py  …  08a_phaseG_train.py / 08b_phaseG_eval.py
 │   └── 13_rd_sweep.py              Rate-distortion sweep across quantization bit-depths
 ├── checkpoints_active/             Not tracked in git
-│   ├── temporal_phaseC/best.pt      downloaded by bootstrap.py — original attention
-│   ├── ...                          window; find_checkpoint() falls back to these
-│   ├── temporal_phaseG/best.pt      if the _fixed versions below are absent
-│   ├── temporal_phaseC_fixed/best.pt  the platform this README reports numbers for
-│   ├── ...                            (100 ms window, #27-29) — not yet in the
-│   └── temporal_phaseG_fixed/best.pt  bootstrap bundle, see Quick start
+│   └── <name>/best.pt              Placed here by download_checkpoints.py
 └── inference_runs/                 Per-run artifacts from infer_offline.py — not tracked
 ```
 
@@ -425,7 +455,6 @@ Core requirements are installed automatically by `bootstrap.py`. Key packages:
 | `av` | AAC encode/decode (Phase C evaluation) |
 | `pyyaml` | Configuration |
 | `tqdm` | Progress bars |
-| `gdown` | Checkpoint download from Google Drive |
 | `pystoi` | STOI metric |
 | `pesq` | PESQ metric (requires build tools — see below) |
 

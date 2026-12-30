@@ -25,12 +25,7 @@ DATASET_TEST_CLEAN    = PROJECT_PARENT / "datasets" / "LibriSpeech" / "test-clea
 DATASET_TRAIN_CLEAN   = PROJECT_PARENT / "datasets" / "LibriSpeech" / "train-clean-100"
 
 CHECKPOINTS = {
-    "phaseC":    PROJECT_ROOT / "checkpoints_active" / "temporal_phaseC"    / "best.pt",
-    "phaseD":    PROJECT_ROOT / "checkpoints_active" / "temporal_phaseD"    / "best.pt",
-    "phaseDvae": PROJECT_ROOT / "checkpoints_active" / "temporal_phaseD_vae"/ "best.pt",
-    "phaseE":    PROJECT_ROOT / "checkpoints_active" / "temporal_phaseE"    / "best.pt",
-    "phaseF":    PROJECT_ROOT / "checkpoints_active" / "temporal_phaseF"    / "best.pt",
-    "phaseG":    PROJECT_ROOT / "checkpoints_active" / "temporal_phaseG"    / "best.pt",
+    "phaseG": PROJECT_ROOT / "checkpoints_active" / "temporal_phaseG_fixed" / "best.pt",
 }
 
 REQUIRED_SRC_FILES = [
@@ -277,7 +272,7 @@ def check_checkpoints():
         return
 
     info(f"missing: {', '.join(missing)}")
-    info("downloading from Google Drive ...")
+    info("downloading ...")
     sys.stdout.flush()
 
     result = subprocess.run(

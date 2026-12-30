@@ -31,19 +31,14 @@ from datetime import datetime
 from pathlib import Path
 
 import numpy as np
-import soundfile as sf
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.codec_utils import load_model, encode_decode, compute_metrics
+from src.evaluation import (SCIPY_OK, bootstrap_ci, collect_speakers, sig_stars,
+                            wilcoxon_test)
 from src.paths import get_dataset_paths
-
-try:
-    from scipy.stats import wilcoxon as _wilcoxon
-    SCIPY_OK = True
-except ImportError:
-    SCIPY_OK = False
 
 # All phases evaluated — checkpoints must exist under checkpoints_active/
 PHASES = [
@@ -114,86 +109,6 @@ CONTRASTS = [
     # G-nc trained the full A-G curriculum, not a fine-tune from G-fixed.
     ('G-fixed vs G-nc', 'G-fixed', 'G-nc', 'causality ablation, full non-causal curriculum (fair depth match)'),
 ]
-
-
-# ── helpers ───────────────────────────────────────────────────────────────────
-
-def bootstrap_ci(values, n_boot=10_000, ci=95, rng=None):
-    """Bootstrap CI on the mean. Returns (mean, lo, hi). Skips None entries."""
-    if rng is None:
-        rng = np.random.default_rng(42)
-    vals = np.array([v for v in values if v is not None], dtype=float)
-    if len(vals) == 0:
-        return float('nan'), float('nan'), float('nan')
-    boots = rng.choice(vals, size=(n_boot, len(vals)), replace=True).mean(axis=1)
-    alpha = (100.0 - ci) / 2.0
-    lo, hi = np.percentile(boots, [alpha, 100.0 - alpha])
-    return float(vals.mean()), float(lo), float(hi)
-
-
-def wilcoxon_test(a_vals, b_vals):
-    """
-    Paired Wilcoxon signed-rank test on matched lists. Returns (stat, p).
-    Skips pairs where either value is None.
-    """
-    if not SCIPY_OK:
-        return None, None
-    pairs = [(a, b) for a, b in zip(a_vals, b_vals)
-             if a is not None and b is not None]
-    if len(pairs) < 5:
-        return None, None
-    a_arr = np.array([p[0] for p in pairs])
-    b_arr = np.array([p[1] for p in pairs])
-    if np.all(a_arr == b_arr):
-        return 0.0, 1.0
-    stat, p = _wilcoxon(a_arr, b_arr, alternative='two-sided')
-    return float(stat), float(p)
-
-
-def sig_stars(p):
-    if p is None:
-        return 'n/a'
-    if p < 0.001:
-        return '***'
-    if p < 0.01:
-        return '**'
-    if p < 0.05:
-        return '*'
-    return 'ns'
-
-
-def collect_speakers(test_clean_path: Path, n: int, clip_sec: int, sr: int):
-    """
-    Return list of (speaker_id, audio_array) for the first `n` speakers
-    found under test_clean_path, sorted numerically by speaker ID.
-    One utterance per speaker (first .flac file found).
-    """
-    by_speaker = {}
-    for f in sorted(test_clean_path.rglob('*.flac')):
-        spk = f.parts[-3]
-        if spk not in by_speaker:
-            by_speaker[spk] = f
-    # Sort numerically where possible, else lexicographically
-    def spk_key(s):
-        try:
-            return (0, int(s))
-        except ValueError:
-            return (1, s)
-    sorted_ids = sorted(by_speaker, key=spk_key)[:n]
-    speakers = []
-    for spk in sorted_ids:
-        audio, file_sr = sf.read(by_speaker[spk])
-        if audio.ndim > 1:
-            audio = audio.mean(axis=1)
-        if file_sr != sr:
-            n_samples = int(len(audio) * sr / file_sr)
-            audio = np.interp(
-                np.linspace(0, len(audio), n_samples),
-                np.arange(len(audio)), audio
-            )
-        audio = np.clip(audio[:clip_sec * sr], -1.0, 1.0).astype(np.float32)
-        speakers.append((spk, audio))
-    return speakers
 
 
 # ── main ─────────────────────────────────────────────────────────────────────
