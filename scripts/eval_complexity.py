@@ -22,7 +22,7 @@ def count_buffers(module):
 
 
 def load_ours(ckpt_path="checkpoints_active/temporal_phaseG/best.pt"):
-    ckpt = torch.load(ckpt_path, map_location="cpu")
+    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     model = NeuralAudioCodec(
         sample_rate=16000,
         hop_length=160,

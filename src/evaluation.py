@@ -175,7 +175,7 @@ def check_checkpoint(path: Path, model: Model):
     if not path.is_file():
         return 'not found'
     try:
-        ckpt = torch.load(path, map_location='cpu')
+        ckpt = torch.load(path, map_location='cpu', weights_only=True)
     except Exception as e:
         return f'cannot be read ({type(e).__name__}) - incomplete download?'
     if not isinstance(ckpt, dict) or 'model_state_dict' not in ckpt:

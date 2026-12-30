@@ -45,7 +45,7 @@ def find_checkpoint(project_root: Path) -> Path:
 
 def load_model(ckpt_path: Path, device):
     """Load NeuralAudioCodec from checkpoint, inferring architecture from saved state."""
-    ckpt = torch.load(ckpt_path, map_location='cpu')
+    ckpt = torch.load(ckpt_path, map_location='cpu', weights_only=True)
     state = ckpt.get('model_state_dict', ckpt)
     d_model = ckpt.get('d_model', 384)
     ids = set()

@@ -90,7 +90,7 @@ def train(args):
     args.output.mkdir(parents=True, exist_ok=True)
 
     # Load codec (unchanged)
-    ckpt = torch.load(args.base_checkpoint, map_location='cpu')
+    ckpt = torch.load(args.base_checkpoint, map_location='cpu', weights_only=True)
     state = ckpt.get('model_state_dict', ckpt)
     d_model         = ckpt.get('d_model', 384)
     n_layers        = ckpt.get('n_layers', 6)

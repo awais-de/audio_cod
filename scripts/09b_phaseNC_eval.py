@@ -31,7 +31,7 @@ N_SPEAKERS = 5
 
 
 def load_nc_model(ckpt_path: Path, device):
-    ckpt  = torch.load(ckpt_path, map_location='cpu')
+    ckpt  = torch.load(ckpt_path, map_location='cpu', weights_only=True)
     state = ckpt.get('model_state_dict', ckpt)
     model = NonCausalNeuralAudioCodec(
         d_model        = ckpt.get('d_model', 384),
