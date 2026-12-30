@@ -45,9 +45,10 @@ training.log
 logs/
 runs/
 
-# checkpoints_active is a symlink to /scratch/muaw1874/checkpoints_active
-# Bulk checkpoint data lives on scratch; metadata lives in checkpoints_metadata/
+# Checkpoints: downloaded from Zenodo or produced by training
 checkpoints_active
+checkpoints_trained/
+checkpoints_metadata/
 
 # OS Files
 .DS_Store
@@ -97,8 +98,6 @@ comparisons/temporal_phaseB/progress_report.md
 docs/
 docs/TRAINING_PROCESS.md
 docs/presentation.html
-project_report/assets/report_docs/
-project_report/assets/*.md
 
 # Archive folders at any depth (local reference only, not for public repo)
 archive/
@@ -111,4 +110,13 @@ inference_runs/
 
 # Local-only tooling — not for distribution
 scripts/upload_checkpoints.py
-project_report/reference/
+project_report/
+.github/ISSUE_TEMPLATE/
+config/training.yaml
+config/training_improved.yaml
+scripts/monitor_channel_ablation.py
+scripts/quick_entropy_eval.py
+
+# Superseded figures; the current ones have descriptive names
+plots/fig_[0-9][0-9].png
+plots/fig_01b.png

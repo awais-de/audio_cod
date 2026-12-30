@@ -276,7 +276,7 @@ audio_cod/
 └── plots/                          Figures
 ```
 
-Created when needed and not tracked by git: `checkpoints_active/*/best.pt`, `comparisons/` and `inference_runs/`.
+Created when needed and not tracked by git: `checkpoints_active/`, `comparisons/` and `inference_runs/`.
 
 ## Requirements
 
