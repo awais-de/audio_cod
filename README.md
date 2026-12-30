@@ -187,7 +187,7 @@ The 20 CP research project is complete. The MS thesis (30 CP) extends it by test
 
 | # | Experiment | What it tests | Status |
 |---|---|---|---|
-| 1 | Soft entropy penalty training (D-Entropy) | Coupling holds under a second independent mechanism — not VAE-specific | **Closed.** D-Entropy vs D: ΔPESQ=−0.071, ΔSTOI=−0.057, p<0.0001*** (n=40, genuine — see issue #10). Larger effect than D-VAE. |
+| 1 | Soft entropy penalty training (D-Entropy) | Coupling holds under a second independent mechanism — not VAE-specific | **Closed.** D-Entropy vs D: ΔPESQ=−0.080, ΔSTOI=−0.048, p<0.0001*** (n=40, genuine — see issue #10). Larger effect than D-VAE. |
 | 2 | Music evaluation — MUSDB18-HQ, SI-SDR | Modality independence — coupling holds beyond speech | **Closed.** D-VAE = highest compression (1.440×) + lowest SI-SDR (−7.35 dB) on 40 tracks. D-VAE vs D p<0.0001*** on both metrics. |
 | 3 | Bottleneck width ablation (16 / 64 dims) | Coupling holds regardless of latent width | **Closed.** 16-dim confirmed below the 32-dim baseline unconditionally (across its full R-D curve). 64-dim beats the baseline only at its own higher trained bitrate — a bitrate-matched check (#31) shows the advantage doesn't survive controlling for bitrate. D-VAE ablation (#41) directly confirms the entropy-quality coupling itself holds at both 16-dim and 64-dim, same direction and significance (p<0.0001***) as at 32-dim. |
 
@@ -268,13 +268,13 @@ python scripts/infer_offline.py --input /path/to/speech.wav
 Each run writes to `inference_runs/<timestamp>/`:
 
 ```
-source.wav           resampled input fed to the encoder
-compressed.nacodec   compressed bitstream (decodable with scripts/decode.py)
-reconstructed.wav    decoded output
-metrics.json         bitrate, PESQ-WB, STOI, SNR, run metadata
+source.wav           the input as the codec sees it, 16 kHz mono
+compressed.nacodec   the compressed file
+reconstructed.wav    decoded from compressed.nacodec
+metrics.json         bitrate, PESQ-WB, STOI
 ```
 
-Pass `--save 0` to discard `compressed.nacodec` after the run.
+Use `--output` to choose another folder and `--checkpoint` to run a different model. Scores vary between recordings, so a single file will not match the 40-speaker means above.
 
 ---
 
@@ -295,7 +295,7 @@ Every file is verified by SHA-256 and stored as `checkpoints_active/<name>/best.
 
 ## Separate encoder and decoder
 
-`infer_offline.py` saves the compressed bitstream as `compressed.nacodec` alongside the other outputs by default (pass `--save 0` to discard it). To encode and decode as two fully separate steps — simulating a transmit/receive pipeline — use the standalone scripts:
+`infer_offline.py` does the whole round trip in one command. To encode and decode as two fully separate steps — simulating a transmit/receive pipeline — use the standalone scripts:
 
 ```
 # Step 1 — encode: audio file → compressed binary
@@ -310,26 +310,23 @@ The `.nacodec` file is the actual compressed bitstream: a 28-byte header (magic 
 Example output from the encoder:
 
 ```
-checkpoint:  temporal_phaseG_fixed/best.pt  (phase=G, d_model=384, bottleneck=32)
-input:       input.wav  (5.00s @ 16000 Hz, 80000 samples)
-chunk   1/5  latent=(99, 32)  compressed=525B
-chunk   2/5  latent=(99, 32)  compressed=934B
-...
-bitrate:     6.66 kbps
-file_size:   4.2 KB  (156 KB uncompressed PCM, 37× reduction)
-output:      compressed.nacodec
+checkpoint   checkpoints_active/temporal_phaseG_fixed/best.pt  (phase G)
+input        input.wav  (5.00 s, 5 chunks)
+bitrate      6.18 kbps
+file size    3.9 KB  (40x smaller than 16-bit PCM)
+output       compressed.nacodec
 ```
 
 Example output from the decoder:
 
 ```
-checkpoint:  temporal_phaseG_fixed/best.pt  (phase=G, d_model=384, bottleneck=32)
-input:       compressed.nacodec  (5.00s @ 16000Hz, 5 chunks)
-chunk   1/5  latent=(99, 32)  525B  → 15840 samples
-...
-bitrate:     6.66 kbps
-output:      reconstructed.wav
+checkpoint   checkpoints_active/temporal_phaseG_fixed/best.pt  (phase G)
+input        compressed.nacodec  (5.00 s, 5 chunks)
+bitrate      6.18 kbps
+output       reconstructed.wav
 ```
+
+`encode.py` codes 1 second at a time by default, `infer_offline.py` 5 seconds, as in the evaluation. Shorter chunks compress slightly less well. Consecutive chunks overlap by 10 ms, so the output has the same length and timing as the input.
 
 Both scripts accept `--checkpoint path/to/best.pt` to select a specific phase and `--device cpu` to run without a GPU.
 
@@ -423,10 +420,11 @@ audio_cod/
 │   ├── model_noncausal.py          Bidirectional variant used for the NC ablation
 │   ├── losses.py                   Shared loss functions (STFT, spectral, noise utils)
 │   ├── evaluation.py               Shared engine behind the evaluation commands
+│   ├── bitstream.py                The .nacodec format: encode, decode, read, write
 │   ├── codec_utils.py              Shared inference utilities (load_model, encode_decode)
 │   └── paths.py                    Dataset/checkpoint path resolution
 ├── scripts/
-│   ├── infer_offline.py            Offline inference: encode → decode → metrics
+│   ├── infer_offline.py            Inference on one file: encode → decode → metrics
 │   ├── encode.py                   Standalone encoder  (audio → .nacodec)
 │   ├── decode.py                   Standalone decoder  (.nacodec → audio)
 │   ├── inspect_nacodec.py          Inspect a .nacodec file (header, per-chunk stats, bitrate)

@@ -1,128 +1,57 @@
 #!/usr/bin/env python3
 """
-Encoder: audio file → compressed binary (.nacodec)
+Encoder: audio file -> compressed .nacodec file (format: src/bitstream.py).
 
-Usage:
-  python scripts/encode.py input.wav output.nacodec
-  python scripts/encode.py input.flac output.nacodec --checkpoint checkpoints_active/temporal_phaseC/best.pt
-  python scripts/encode.py input.wav output.nacodec --chunk-sec 2.0
-
-Binary format (.nacodec):
-  [Header - 28 bytes]
-    magic         : 8 bytes  "NACODEC1"
-    sample_rate   : 4 bytes  uint32
-    n_samples     : 4 bytes  uint32  (original length for exact reconstruction)
-    chunk_samples : 4 bytes  uint32  (samples per encoded chunk)
-    n_chunks      : 4 bytes  uint32
-
-  [Per chunk - variable]
-    z_min         : 4 bytes  float32  (dequantisation scale anchor)
-    z_max         : 4 bytes  float32
-    n_dims        : 1 byte   uint8    (number of latent dimensions)
-    shape[i]      : 4 bytes  uint32   × n_dims
-    comp_len      : 4 bytes  uint32
-    comp_data     : comp_len bytes    (zlib-compressed 3-bit quantised latent)
+  python scripts/encode.py input.wav compressed.nacodec
+  python scripts/encode.py input.flac compressed.nacodec --chunk-sec 5
 """
 
-import struct
-import sys
-import zlib
 import argparse
+import sys
 from pathlib import Path
 
-import numpy as np
 import soundfile as sf
 import torch
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.codec_utils import find_checkpoint, load_model
+from src.bitstream import encode, load_audio
+from src.codec_utils import find_checkpoint, load_model, use_blockwise_attention
 
-MAGIC          = b'NACODEC1'
-HEADER         = struct.Struct('!8sIIII')   # magic, sr, n_samples, chunk_samples, n_chunks
-CHUNK_HDR      = struct.Struct('!ffB')      # z_min, z_max, n_dims
-NUM_LEVELS     = 8
-DEFAULT_SR     = 16000
+
+def run(args):
+    audio = load_audio(args.input)
+    checkpoint = args.checkpoint or find_checkpoint(PROJECT_ROOT)
+    model, meta = load_model(checkpoint, args.device)
+    use_blockwise_attention(model)
+
+    stream = encode(model, audio, args.device, args.chunk_sec)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    stream.write(args.output)
+
+    size, pcm_size = args.output.stat().st_size, 2 * len(audio)
+    print(f'checkpoint   {checkpoint}  (phase {meta.get("phase", "unknown")})')
+    print(f'input        {args.input}  ({stream.duration:.2f} s, {len(stream.chunks)} chunks)')
+    print(f'bitrate      {stream.kbps:.2f} kbps')
+    print(f'file size    {size / 1024:.1f} KB  ({pcm_size / size:.0f}x smaller than 16-bit PCM)')
+    print(f'output       {args.output}')
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description='Encode an audio file to a compressed .nacodec binary.'
-    )
-    parser.add_argument('input',       type=Path, help='Input audio file (.wav / .flac / .mp3 …)')
-    parser.add_argument('output',      type=Path, help='Output binary file (.nacodec)')
-    parser.add_argument('--checkpoint', type=Path, default=None,
-                        help='Model checkpoint (default: best available G→F→C)')
-    parser.add_argument('--chunk-sec', type=float, default=1.0,
-                        help='Chunk size in seconds (default: 1.0)')
-    parser.add_argument('--sample-rate', type=int, default=DEFAULT_SR,
-                        help=f'Target sample rate (default: {DEFAULT_SR})')
-    parser.add_argument('--device',    default='cuda' if torch.cuda.is_available() else 'cpu')
-    args = parser.parse_args()
-
-    ckpt_path = args.checkpoint or find_checkpoint(PROJECT_ROOT)
-    device    = torch.device(args.device)
-
-    model, ckpt = load_model(ckpt_path, device)
-    print(f"checkpoint:  {ckpt_path.parent.name}/{ckpt_path.name}  "
-          f"(phase={ckpt.get('phase','?')}, d_model={ckpt.get('d_model',384)}, "
-          f"bottleneck={ckpt.get('bottleneck_dim',32)})")
-
-    # Load + normalise audio
-    SR = args.sample_rate
-    audio, sr = sf.read(args.input)
-    if audio.ndim > 1:
-        audio = audio.mean(axis=1)
-    if sr != SR:
-        n     = int(len(audio) * SR / sr)
-        audio = np.interp(np.linspace(0, len(audio), n), np.arange(len(audio)), audio)
-    audio     = np.clip(audio, -1.0, 1.0).astype(np.float32)
-    n_samples = len(audio)
-    duration  = n_samples / SR
-    chunk_sz  = int(args.chunk_sec * SR)
-
-    print(f"input:       {args.input}  ({duration:.2f}s @ {SR} Hz, {n_samples} samples)")
-
-    # Encode each chunk
-    chunks = []
-    with torch.no_grad():
-        for start in range(0, n_samples, chunk_sz):
-            chunk = audio[start:start + chunk_sz]
-            if len(chunk) < 160:
-                continue
-            x    = torch.FloatTensor(chunk).unsqueeze(0).unsqueeze(0).to(device)
-            z    = model.encode(x).squeeze(0).cpu().numpy()
-            zmin = float(z.min())
-            zmax = float(z.max())
-            scale = (zmax - zmin) / (NUM_LEVELS - 1) + 1e-8
-            q    = np.clip(np.round((z - zmin) / scale), 0, NUM_LEVELS - 1).astype(np.uint8)
-            comp = zlib.compress(q.tobytes(), level=9)
-            chunks.append((zmin, zmax, q.shape, comp))
-            print(f"chunk {len(chunks):3d}/{(n_samples + chunk_sz - 1)//chunk_sz}"
-                  f"  latent={q.shape}  compressed={len(comp)}B", flush=True)
-
-    # Write binary
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with open(args.output, 'wb') as f:
-        f.write(HEADER.pack(MAGIC, SR, n_samples, chunk_sz, len(chunks)))
-        for zmin, zmax, shape, comp in chunks:
-            f.write(CHUNK_HDR.pack(zmin, zmax, len(shape)))
-            for d in shape:
-                f.write(struct.pack('!I', d))
-            f.write(struct.pack('!I', len(comp)))
-            f.write(comp)
-
-    # Stats
-    total_bits  = sum(len(c[3]) * 8 for c in chunks)
-    kbps        = total_bits / duration / 1000
-    file_kb     = args.output.stat().st_size / 1024
-    orig_kb     = n_samples * 2 / 1024         # 16-bit PCM equivalent
-    compression = orig_kb / file_kb
-
-    print(f"bitrate:     {kbps:.2f} kbps")
-    print(f"file_size:   {file_kb:.1f} KB  ({orig_kb:.0f} KB uncompressed PCM, {compression:.0f}× reduction)")
-    print(f"output:      {args.output}")
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('input', type=Path, help='audio file')
+    p.add_argument('output', type=Path, help='compressed file to write (.nacodec)')
+    p.add_argument('--checkpoint', type=Path, help='checkpoint file (default: Phase G)')
+    p.add_argument('--chunk-sec', type=float, default=1.0,
+                   help='seconds coded at a time (default: 1)')
+    p.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
+    args = p.parse_args()
+    try:
+        run(args)
+    except (OSError, ValueError, sf.LibsndfileError) as e:
+        p.exit(1, f'error: {e}\n')
 
 
 if __name__ == '__main__':

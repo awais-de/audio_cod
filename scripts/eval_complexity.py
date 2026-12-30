@@ -126,7 +126,7 @@ if __name__ == "__main__":
     )
     print(f"  algorithmic delay (min buffering for 1 output frame): "
           f"{min_ours} samples = {min_ours/16000*1000:.2f} ms @ 16kHz")
-    print(f"  current encode.py/infer_offline.py default chunking: "
+    print(f"  current encode.py default chunking: "
           f"1000.00 ms (--chunk-sec 1.0, configurable)")
 
     # ---- EnCodec 24kHz @ 6.0 kbps ----

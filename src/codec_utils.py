@@ -1,13 +1,14 @@
 """Shared inference utilities: checkpoint finding, model loading, encode-decode, metrics."""
 
+import types
 from pathlib import Path
 
 import numpy as np
 import torch
 import zlib
 
-from src.model import NeuralAudioCodec
-from src.model_noncausal import NonCausalNeuralAudioCodec
+from src.model import CausalAttention, NeuralAudioCodec
+from src.model_noncausal import NonCausalAttention, NonCausalNeuralAudioCodec
 
 try:
     from pesq import pesq as pesq_fn
@@ -77,6 +78,46 @@ def load_model(ckpt_path: Path, device):
     model.load_state_dict(state)
     model.eval()
     return model, ckpt
+
+
+def _blockwise_attention(self, x, block=256):
+    """
+    Inference-only equivalent of CausalAttention / NonCausalAttention.forward.
+
+    A 5 s clip is 10,000 latent steps, so the full attention matrix needs over
+    3 GB per layer. Computing it a block of rows at a time gives the same result
+    in a small fraction of the memory.
+    """
+    batch, steps, _ = x.shape
+    qkv = self.qkv(x).reshape(batch, steps, 3, self.n_heads, self.d_k)
+    q, k, v = qkv.permute(2, 0, 3, 1, 4)
+    causal = isinstance(self, CausalAttention)
+    # Without fixed_window_mask the window has no effect (see CausalAttention).
+    window = self.window_size if causal and self.fixed_window_mask else None
+    pos = torch.arange(steps, device=x.device)
+    out = []
+    for start in range(0, steps, block):
+        end = min(start + block, steps)
+        first = max(0, start - window) if window is not None else 0
+        last = end if causal else steps
+        attn = torch.matmul(q[:, :, start:end],
+                            k[:, :, first:last].transpose(-2, -1)).float() * self.scale
+        if causal:
+            age = pos[start:end, None] - pos[None, first:last]
+            hidden = age < 0
+            if window is not None:
+                hidden = hidden | (age > window)
+            attn = attn.masked_fill(hidden, -1e4)
+        out.append(torch.matmul(torch.softmax(attn, dim=-1), v[:, :, first:last]))
+    out = torch.cat(out, dim=2).transpose(1, 2).reshape(batch, steps, self.d_model)
+    return self.out_proj(out)
+
+
+def use_blockwise_attention(model):
+    for module in model.modules():
+        if isinstance(module, (CausalAttention, NonCausalAttention)):
+            module.forward = types.MethodType(_blockwise_attention, module)
+    return model
 
 
 def encode_decode(model, audio: np.ndarray, sr: int, device, chunk_sec: float = 5.0):
