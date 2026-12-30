@@ -352,13 +352,13 @@ def verify_imports():
     ]
     for module, label in project_modules:
         result = subprocess.run(
-            [PYTHON, "-c", f"import sys; sys.path.insert(0, '{PROJECT_ROOT}'); import {module}"],
+            [PYTHON, "-c", f"import sys; sys.path.insert(0, {str(PROJECT_ROOT)!r}); import {module}"],
             capture_output=True, text=True
         )
         if result.returncode == 0:
             ok(label)
         else:
-            fail(label, result.stderr.split("\\n")[-2] if result.stderr else "import error")
+            fail(label, result.stderr.strip().splitlines()[-1] if result.stderr.strip() else "import error")
 
 
 def smoke_test():
@@ -367,7 +367,7 @@ def smoke_test():
     code = f"""
 import sys, warnings
 warnings.filterwarnings('ignore')
-sys.path.insert(0, '{PROJECT_ROOT}')
+sys.path.insert(0, {str(PROJECT_ROOT)!r})
 import torch
 from src.model import NeuralAudioCodec
 
