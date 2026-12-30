@@ -152,11 +152,11 @@ The intermediate stages A and B are available by name: `--checkpoints A,B`.
 
 **Dimension ablation**
 
-| Name | Latent width | PESQ-WB |
-|---|---|---|
-| G-16 | 16 | 1.136 |
-| G-32 | 32 | 1.258 |
-| G-64 | 64 | 1.273 |
+| Name | Latent width | kbps | PESQ-WB | STOI |
+|---|---|---|---|---|
+| G-16 | 16 | 3.05 | 1.136 | 0.739 |
+| G-32 | 32 | 5.89 | 1.258 | 0.793 |
+| G-64 | 64 | 10.33 | 1.273 | 0.809 |
 
 Bitrate grows with latent width, so these scores are not at a matched bitrate.
 
