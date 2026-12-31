@@ -167,8 +167,8 @@ These scripts also write to `comparisons/`. "Default" means the phase G checkpoi
 | Script | Measures | Checkpoints |
 |---|---|---|
 | `analyze_compression.py` | Latent entropy per dimension | `main` |
-| `13_rd_sweep.py` | Phase G at 1 to 6 bits per value | default |
-| `10_speaker_probe.py` | Speaker identity in the latent | default |
+| `13_rd_sweep.py` | Phase G at 1 to 6 bits per value; the plot needs `pip install matplotlib` | default |
+| `10_speaker_probe.py` | Speaker identity in the latent; needs `pip install scikit-learn` | default |
 | `11_corruption_test.py` | Decoding after bit errors | default |
 | `12_ood_eval.py` | Tones, noise and other non-speech signals | default |
 | `eval_width_rd_sweep.py --checkpoint <file> --label <name>` | Bit-depth sweep for one latent width | `dimension` |
@@ -263,24 +263,22 @@ audio_cod/
 │   ├── evaluation.py               Shared code of the three evaluation commands
 │   ├── losses.py                   Training losses and noise augmentation
 │   └── paths.py                    Resolves the paths in config/paths.yaml
-├── scripts/
-│   ├── infer_offline.py            Run one file through the codec
-│   ├── encode.py, decode.py        Encoder and decoder as separate steps
-│   ├── inspect_nacodec.py          Show the contents of a .nacodec file
-│   ├── download_checkpoints.py     Download and verify checkpoints
-│   ├── evaluate.py                 Main results
-│   ├── eval_nc_ablation.py         Non-causal ablation
-│   ├── eval_dimension_ablation.py  Dimension ablation
-│   ├── 01_… to 09a_…_train.py      Training, one script per phase
-│   └── generate_figures.py         Figures in plots/, from the files in comparisons/
-└── plots/                          Figures
+└── scripts/
+    ├── infer_offline.py            Run one file through the codec
+    ├── encode.py, decode.py        Encoder and decoder as separate steps
+    ├── inspect_nacodec.py          Show the contents of a .nacodec file
+    ├── download_checkpoints.py     Download and verify checkpoints
+    ├── evaluate.py                 Main results
+    ├── eval_nc_ablation.py         Non-causal ablation
+    ├── eval_dimension_ablation.py  Dimension ablation
+    └── 01_… to 09a_…_train.py      Training, one script per phase
 ```
 
 Created when needed and not tracked by git: `checkpoints_active/`, `comparisons/` and `inference_runs/`.
 
 ## Requirements
 
-Python 3.8 or newer, with the packages in `requirements.txt`, which `bootstrap.py` installs. A GPU is optional for inference and evaluation, and recommended for training. `generate_figures.py` also needs `pip install matplotlib`.
+Python 3.8 or newer, with the packages in `requirements.txt`, which `bootstrap.py` installs. A GPU is optional for inference and evaluation, and recommended for training.
 
 The `pesq` package is compiled during installation and needs a C compiler:
 
