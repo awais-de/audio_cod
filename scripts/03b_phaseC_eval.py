@@ -15,11 +15,9 @@ AAC:       ~15.6 kbps (minimum floor at 16kHz mono)
 import sys
 import zlib
 import time
-import tempfile
 from pathlib import Path
 from datetime import datetime
 
-import av
 import numpy as np
 import soundfile as sf
 import torch
@@ -30,6 +28,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.paths import get_dataset_paths
 from src.codec_utils import load_model, compute_metrics
+from src.reference_codecs import aac_encode_decode
 
 try:
     from encodec import EncodecModel
@@ -37,45 +36,6 @@ try:
 except ImportError:
     ENCODEC_AVAILABLE = False
     print("Warning: encodec not installed — pip install encodec")
-
-
-# AAC
-
-def aac_encode_decode(audio, sr, target_kbps=10):
-    duration = len(audio) / sr
-    with tempfile.NamedTemporaryFile(suffix='.m4a', delete=False) as tmp:
-        tmp_path = tmp.name
-    container = av.open(tmp_path, 'w')
-    stream = container.add_stream('aac', rate=sr)
-    stream.bit_rate = target_kbps * 1000
-    samples_written = 0
-    for i in range(0, len(audio), 1024):
-        chunk = audio[i:i + 1024].astype(np.float32)
-        if len(chunk) < 1024:
-            chunk = np.pad(chunk, (0, 1024 - len(chunk)))
-        frame = av.AudioFrame.from_ndarray(chunk[np.newaxis, :], format='fltp', layout='mono')
-        frame.sample_rate = sr
-        frame.pts = samples_written
-        samples_written += 1024
-        for pkt in stream.encode(frame):
-            container.mux(pkt)
-    for pkt in stream.encode(None):
-        container.mux(pkt)
-    container.close()
-    actual_kbps = Path(tmp_path).stat().st_size * 8 / duration / 1000
-    container = av.open(tmp_path, 'r')
-    frames = []
-    for frame in container.decode(audio=0):
-        arr = frame.to_ndarray()
-        frames.append(arr[0])  # channel 0 — decoder may return stereo for mono input
-    container.close()
-    Path(tmp_path).unlink(missing_ok=True)
-    decoded = np.concatenate(frames).astype(np.float32) if frames else np.zeros_like(audio)
-    if len(decoded) >= len(audio):
-        decoded = decoded[:len(audio)]
-    else:
-        decoded = np.pad(decoded, (0, len(audio) - len(decoded)))
-    return decoded, actual_kbps
 
 
 # EnCodec

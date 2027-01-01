@@ -27,26 +27,17 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 import torch
-import torchaudio
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
-sys.path.insert(0, str(PROJECT_ROOT / 'scripts'))
 
 import av
 
 from src.paths import get_dataset_paths
 from src.codec_utils import compute_metrics
-
-# Reuse the AAC path already used for every previous comparison in this project
-# rather than reimplementing it, so a changed number means a changed measurement
-# and not a changed implementation. That module guards its own main().
-aac_encode_decode = __import__('03b_phaseC_eval').aac_encode_decode
-
-from encodec import EncodecModel
+from src.reference_codecs import Encodec, aac_encode_decode
 
 SR = 16000
-ENCODEC_SR = 24000
 
 
 def collect_speakers(test_clean_path: Path, n: int, clip_sec: int, sr: int):
@@ -93,45 +84,6 @@ def bootstrap_ci(values, n_boot=10_000, ci=95, rng=None):
     return float(vals.mean()), float(lo), float(hi)
 
 
-class EncodecRunner:
-    """Loads each bandwidth's model once. The helper in 03b_phaseC_eval.py rebuilds
-    the model on every call, which is fine for 5 clips and wasteful for 40."""
-
-    def __init__(self, device):
-        self.device = device
-        self._cache = {}
-
-    def _model(self, bandwidth_kbps):
-        if bandwidth_kbps not in self._cache:
-            m = EncodecModel.encodec_model_24khz()
-            m.set_target_bandwidth(bandwidth_kbps)
-            self._cache[bandwidth_kbps] = m.to(self.device).eval()
-        return self._cache[bandwidth_kbps]
-
-    def __call__(self, audio_np, bandwidth_kbps):
-        model = self._model(bandwidth_kbps)
-        audio_t = torch.FloatTensor(audio_np).unsqueeze(0)
-        audio_24k = torchaudio.functional.resample(audio_t, SR, ENCODEC_SR)
-        audio_24k = audio_24k.unsqueeze(0).to(self.device)
-
-        with torch.no_grad():
-            frames = model.encode(audio_24k)
-            decoded_24k = model.decode(frames)
-
-        total_codes = sum(codes.numel() for codes, _ in frames)
-        bits_per_code = float(np.log2(model.quantizer.bins))
-        duration = len(audio_np) / SR
-        actual_kbps = (total_codes * bits_per_code) / duration / 1000
-
-        decoded = torchaudio.functional.resample(
-            decoded_24k.squeeze(0).cpu(), ENCODEC_SR, SR).squeeze(0).numpy()
-        if len(decoded) >= len(audio_np):
-            decoded = decoded[:len(audio_np)]
-        else:
-            decoded = np.pad(decoded, (0, len(audio_np) - len(decoded)))
-        return decoded.astype(np.float32), actual_kbps
-
-
 def aac_encoder_description() -> str:
     codec = av.codec.Codec('aac', 'w')
     libavcodec = '.'.join(str(x) for x in av.library_versions.get('libavcodec', ()))
@@ -161,7 +113,7 @@ def main():
     print(f"speakers : {len(speakers)}  |  clip: {args.clip_sec}s  |  device: {args.device}")
     print(f"AAC      : {aac_encoder_description()}\n")
 
-    encodec = EncodecRunner(args.device)
+    encodec = Encodec(args.device)
     systems = [f'AAC@{args.aac_kbps}kbps'] + [f'EnCodec@{bw}kbps' for bw in args.encodec_bw]
     rows = []
 
@@ -172,7 +124,7 @@ def main():
         row[f'AAC@{args.aac_kbps}kbps'] = (kbps, *compute_metrics(audio, dec, SR))
 
         for bw in args.encodec_bw:
-            dec, kbps = encodec(audio, bw)
+            dec, kbps = encodec(audio, SR, bw)
             row[f'EnCodec@{bw}kbps'] = (kbps, *compute_metrics(audio, dec, SR))
 
         rows.append(row)

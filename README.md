@@ -55,6 +55,25 @@ The input can be WAV or FLAC, at any sample rate, mono or stereo. It is converte
 
 Options: `--output` sets the folder, `--checkpoint` selects another model, `--device cpu` or `--device cuda` selects the hardware. Scores vary between recordings, so a single file will not match the averages below.
 
+### Compare with EnCodec and AAC
+
+```
+pip install encodec
+python scripts/infer_offline.py --input /path/to/speech.wav --compare
+```
+
+This also runs the same audio through EnCodec and AAC, prints the three results side by side, and saves `reconstructed_encodec_6kbps.wav` and `reconstructed_aac.wav` next to the other files.
+
+| Codec | Method |
+|---|---|
+| EntroCodec | 3-bit scalar quantization and zlib |
+| EnCodec (24 kHz model) | Residual vector quantization (RVQ) |
+| AAC (AAC-LC from FFmpeg) | Frequency transform (MDCT) and Huffman coding |
+
+`--encodec-kbps 1.5 6` tests several EnCodec bitrates; 1.5, 3, 6, 12 and 24 are available. AAC runs at the lowest bitrate its encoder reaches, which is above that of EntroCodec. Bitrates count the coded audio without file headers.
+
+### Encode and decode separately
+
 To encode and decode separately, as a sender and a receiver would:
 
 ```
@@ -264,6 +283,7 @@ audio_cod/
 │   ├── bitstream.py                The .nacodec format: encode, decode, read, write
 │   ├── codec_utils.py              Model loading and metrics
 │   ├── evaluation.py               Shared code of the three evaluation commands
+│   ├── reference_codecs.py         AAC and EnCodec, for comparison
 │   ├── losses.py                   Training losses and noise augmentation
 │   └── paths.py                    Resolves the paths in config/paths.yaml
 └── scripts/
