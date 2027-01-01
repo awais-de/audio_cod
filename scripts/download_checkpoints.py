@@ -26,6 +26,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.certificates import ensure_certificates
 from src.paths import get_checkpoint_paths
 
 MANIFEST = PROJECT_ROOT / 'checkpoints_manifest.json'
@@ -137,6 +138,7 @@ def main() -> int:
               'Pass --record with the URL of a Zenodo record that holds them.')
         return 1
 
+    ensure_certificates()
     failed = 0
     for i, f in enumerate(todo, 1):
         print(f"  [{i}/{len(todo)}] {f['file']}  ({f['size'] / 1e6:.0f} MB)", flush=True)

@@ -181,6 +181,7 @@ def install_dependencies():
 def _download_librispeech_test_clean():
     import tarfile
     import urllib.request
+    from src.certificates import ensure_certificates
 
     url      = "https://www.openslr.org/resources/12/test-clean.tar.gz"
     # Extract one level above LibriSpeech/ because the archive already contains
@@ -204,6 +205,7 @@ def _download_librispeech_test_clean():
     info("downloading test-clean.tar.gz from openslr.org (~346 MB) ...")
     sys.stdout.flush()
     try:
+        ensure_certificates()
         urllib.request.urlretrieve(url, str(tar_path), reporthook=_progress)
         print()
     except Exception as e:
@@ -243,9 +245,9 @@ def check_dataset():
         else:
             fail("test-clean download failed", err)
             info("manual fallback:")
-            info(f"  mkdir -p {DATASET_TEST_CLEAN.parent}")
-            info(f"  cd {DATASET_TEST_CLEAN.parent}")
-            info( "  wget https://www.openslr.org/resources/12/test-clean.tar.gz")
+            # The archive already contains the LibriSpeech/ folder
+            info(f'  cd "{DATASET_TEST_CLEAN.parent.parent}"')
+            info( "  curl -L -O https://www.openslr.org/resources/12/test-clean.tar.gz")
             info( "  tar -xzf test-clean.tar.gz")
 
     # train-clean-100 — only needed for training, ~6 GB, not auto-downloaded

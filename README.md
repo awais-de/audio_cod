@@ -201,17 +201,20 @@ python scripts/04a_phaseD_train.py       --fixed-window-mask --base-checkpoint $
 python scripts/05a_phaseDvae_train.py    --fixed-window-mask --base-checkpoint $OUT/C/best.pt --output $OUT/D-VAE
 python scripts/06a_phaseEntropy_train.py --fixed-window-mask --base-checkpoint $OUT/C/best.pt --output $OUT/D-Entropy
 python scripts/06a_phaseE_train.py       --fixed-window-mask --base-checkpoint $OUT/C/best.pt --output $OUT/E
-python scripts/07a_phaseF_train.py       --fixed-window-mask --base-checkpoint $OUT/C/best.pt --output $OUT/F
+python scripts/07a_phaseF_train.py       --fixed-window-mask --epochs 40 --base-checkpoint $OUT/C/best.pt --output $OUT/F
 python scripts/08a_phaseG_train.py       --fixed-window-mask --base-checkpoint $OUT/F/best.pt --output $OUT/G
 ```
 
 `--fixed-window-mask` is required to train models like the published main ones. Without it, the scripts reproduce the earlier family.
 
-- **Dimension ablation:** leave out `--fixed-window-mask` and pass `--bottleneck-dim 16` or `64` to phase A. Later phases take the width from their base checkpoint.
+- **Dimension ablation:** leave out `--fixed-window-mask` and pass `--bottleneck-dim 16` or `64` to phase A. Later phases take the width from their base checkpoint. Use the default 30 epochs for phase F.
+- **Earlier 32-dim models:** leave out `--fixed-window-mask` and use `--epochs 20 --lr 5e-6` for phase E, `--epochs 40 --lr 5e-6` for phase F and `--lr 1e-6` for phase G.
 - **Non-causal, full curriculum:** pass `--non-causal` instead of `--fixed-window-mask` in every phase.
 - **Non-causal, fine-tuned:** `python scripts/09a_phaseNC_train.py --base-checkpoint $OUT/G/best.pt --output $OUT/NC`
 
 All phases use Adam, batch size 1 with 4 gradient-accumulation steps, 1000 samples per epoch, a cosine-annealed learning rate and no dropout. Run a script with `--help` for its other settings.
+
+Training samples are drawn at random without a fixed seed, so retraining gives similar models, not identical files. The base model itself cannot be retrained with these scripts.
 
 ## Architecture
 
