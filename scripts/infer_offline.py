@@ -143,7 +143,7 @@ def main():
     p.add_argument('--chunk-sec', type=float, default=5.0,
                    help='seconds coded at a time (default: 5, as in the evaluation)')
     p.add_argument('--compare', action='store_true',
-                   help='also run EnCodec and AAC on the same audio (needs: pip install encodec)')
+                   help='also run EnCodec and AAC on the same audio')
     p.add_argument('--encodec-kbps', type=float, nargs='+', default=[6.0], metavar='KBPS',
                    choices=(1.5, 3.0, 6.0, 12.0, 24.0),
                    help='EnCodec bitrates for --compare: 1.5, 3, 6, 12 or 24 (default: 6)')

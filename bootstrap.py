@@ -146,7 +146,7 @@ def install_dependencies():
 
     # Something failed — install one by one so we know exactly what succeeded
     # and what didn't, rather than declaring everything ok based on a guess.
-    optional = {"pesq", "pyaudio", "portaudio"}
+    optional = {"pesq", "encodec", "pyaudio", "portaudio"}
     packages = _parse_requirements(req_file)
 
     failed_required = []
@@ -171,6 +171,8 @@ def install_dependencies():
     for name, _ in failed_optional:
         if name == "pesq":
             warn("pesq", "Python dev headers missing (python3-dev) — PESQ metric will show n/a")
+        elif name == "encodec":
+            warn("encodec", "could not be installed — infer_offline.py --compare unavailable")
         else:
             warn(name, "PortAudio not found — streaming inference unavailable")
 

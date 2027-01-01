@@ -10,7 +10,10 @@ scipy>=1.10.0           # transitive dep of pesq / pystoi
 
 # Audio I/O
 soundfile>=0.12.1
-av>=12.0.0              # PyAV — AAC encode/decode comparison in 03b_phaseC_eval.py
+
+# Reference codecs — infer_offline.py --compare, eval_baselines.py, 03b_phaseC_eval.py
+av>=12.0.0              # PyAV, for AAC
+encodec>=0.1.1          # EnCodec
 
 # Configuration
 pyyaml>=6.0

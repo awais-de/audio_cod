@@ -58,7 +58,6 @@ Options: `--output` sets the folder, `--checkpoint` selects another model, `--de
 ### Compare with EnCodec and AAC
 
 ```
-pip install encodec
 python scripts/infer_offline.py --input /path/to/speech.wav --compare
 ```
 
@@ -193,7 +192,7 @@ These scripts also write to `comparisons/`. "Default" means the phase G checkpoi
 | `eval_width_rd_sweep.py --checkpoint <file> --label <name>` | Bit-depth sweep for one latent width | `dimension` |
 | `eval_second_dataset.py --dataset <folder>` | VCTK speech (earlier model family) | `dimension` |
 | `eval_music.py --dataset <folder>` | MUSDB18-HQ music (earlier model family) | `dimension` |
-| `eval_baselines.py` | AAC and EnCodec reference scores; needs `pip install encodec` | none |
+| `eval_baselines.py` | AAC and EnCodec reference scores | none |
 
 ## Train from scratch
 

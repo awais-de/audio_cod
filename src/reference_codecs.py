@@ -4,7 +4,7 @@ AAC and EnCodec, for comparison with EntroCodec.
 Both take and return 16 kHz mono audio of unchanged length.
 
   AAC      FFmpeg's AAC-LC encoder, through PyAV
-  EnCodec  Meta's 24 kHz model with residual vector quantization (pip install encodec)
+  EnCodec  Meta's 24 kHz model with residual vector quantization
 """
 
 import tempfile
@@ -78,7 +78,7 @@ class Encodec:
         try:
             from encodec import EncodecModel
         except ImportError:
-            raise ValueError('EnCodec is not installed; run: pip install encodec') from None
+            raise ValueError('EnCodec is not installed; run: pip install -r requirements.txt') from None
         from src.certificates import ensure_certificates
         ensure_certificates()
         self.device = torch.device(device)
